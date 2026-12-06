@@ -1,5 +1,6 @@
 package gg.wellplayed.backend.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,12 +45,17 @@ public class PlaylistService {
 		return playlistRepository.save(playlist);
 	}
 	
-	public List<Playlist> findAll() {
-		return playlistRepository.findAll();
+	// viewerNick: nick de quien hace el pedido, o null si no está logueado
+	public List<Playlist> findAll(String viewerNick) {
+		return playlistRepository.findAll().stream()
+			.filter(p -> isVisibleTo(p, viewerNick))
+			.collect(java.util.stream.Collectors.toList());
 	}
 
-	public List<Playlist> findByOwner(Long ownerId) {
-		return playlistRepository.findByAuthor_Id(ownerId);
+	public List<Playlist> findByOwner(Long ownerId, String viewerNick) {
+		return playlistRepository.findByAuthor_Id(ownerId).stream()
+			.filter(p -> isVisibleTo(p, viewerNick))
+			.collect(java.util.stream.Collectors.toList());
 	}
 
 	public Long resolveOwnerId(String nick) {
@@ -59,6 +65,23 @@ public class PlaylistService {
 	public Playlist getOne(Long id) {
 		return playlistRepository.findById(id)
 			.orElseThrow(() -> new NotFoundException("Playlist not found"));
+	}
+
+	public Playlist getVisible(Long id, String viewerNick) {
+		Playlist p = getOne(id);
+		if (!isVisibleTo(p, viewerNick)) {
+			// 404 y no 403: no se revela que la playlist existe
+			throw new NotFoundException("Playlist not found");
+		}
+		return p;
+	}
+
+	// Una playlist privada solo la ve su dueño
+	private boolean isVisibleTo(Playlist playlist, String viewerNick) {
+		if (!Boolean.TRUE.equals(playlist.getIsPrivate())) {
+			return true;
+		}
+		return playlist.getAuthor() != null && playlist.getAuthor().getNick().equals(viewerNick);
 	}
 	
 	public Playlist update(Long id, Playlist newPlaylist) {
@@ -103,7 +126,8 @@ public class PlaylistService {
 		ret.setName(p.getName());
 		ret.setDescription(p.getDescription());
 		ret.setIsPrivate(p.getIsPrivate());
-		ret.setGames(p.getGames());
+		// Copia de la lista: games es lazy y después del delete ya no se puede leer al armar el JSON
+		ret.setGames(new ArrayList<>(p.getGames()));
 		ret.setAuthor(p.getAuthor());
 		playlistRepository.delete(p);
 		return ret;
