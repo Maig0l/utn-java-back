@@ -11,6 +11,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
@@ -43,12 +44,12 @@ public class Review {
 	private String body = null;
 
 	@JsonBackReference
-	@ManyToOne
-	//@JoinColumn(name = "game_id")
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "game_id", nullable = false)
 	private Game game;
 	// Del autor solo se publican estos campos: el resto (email, rol, etc.) es privado
 	@JsonIncludeProperties({"id", "nick", "profileImg"})
-	@ManyToOne
-	//@JoinColumn(name = "user_id")
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "author_id", nullable = false)
 	private User author;
 }

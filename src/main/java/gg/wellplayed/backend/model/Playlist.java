@@ -45,7 +45,7 @@ public class Playlist {
 	
 	// Del autor solo se publican estos campos: el resto (email, rol, etc.) es privado
 	@JsonIncludeProperties({"id", "nick", "profileImg"})
-	@ManyToOne
-	//@JoinColumn(name = "user_id")
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "author_id", nullable = false)
 	private User author;
 }
