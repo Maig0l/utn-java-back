@@ -3,6 +3,7 @@ package gg.wellplayed.backend.config;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -39,6 +40,13 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(BadCredentialsException.class)
 	public ApiResponse handleBadCredentials(BadCredentialsException e) {
 		return new ApiResponse("Invalid nick or password", HttpStatus.UNAUTHORIZED);
+	}
+
+	// La base rechaza la operación por una restricción: típicamente borrar algo que otro
+	// registro referencia por clave foránea (un tag que usan juegos), o un valor UNIQUE repetido
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ApiResponse handleDataIntegrity(DataIntegrityViolationException e) {
+		return new ApiResponse("Operation not allowed: the record is in use by other records or is duplicated", HttpStatus.CONFLICT);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
