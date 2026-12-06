@@ -99,6 +99,15 @@ public class Game {
 		return reviews == null ? 0 : reviews.size();
 	}
 
+	// Promedio redondeado a 1 decimal: es el puntaje que muestra el front y el que usa el filtro por estrellas
+	public double getAverageRating() {
+		if (reviews == null || reviews.isEmpty()) {
+			return 0;
+		}
+		double average = getCumulativeRating() / reviews.size();
+		return Math.round(average * 10) / 10.0;
+	}
+
 	public boolean linkShop(Shop shop) {
 		return shops.add(shop);
 	}
