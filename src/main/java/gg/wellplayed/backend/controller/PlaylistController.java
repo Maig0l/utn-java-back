@@ -31,21 +31,21 @@ public class PlaylistController {
 	/*  CRUD operations  */
 
 	@GetMapping
-	public ApiResponse listPlaylists() {
-		List<Playlist> platforms = playlistService.findAll();
+	public ApiResponse listPlaylists(Authentication authentication) {
+		List<Playlist> platforms = playlistService.findAll(viewerNick(authentication));
 		String msj = String.format("Total = %d playlists", platforms.size());
 
 		return new ApiResponse(msj, platforms);
 	}
 
 	@GetMapping("/{id}")
-	public ApiResponse getPlaylist(@PathVariable("id") Long id) {
-		return new ApiResponse(	"Tuki toma playlist",	playlistService.getOne(id));
+	public ApiResponse getPlaylist(@PathVariable("id") Long id, Authentication authentication) {
+		return new ApiResponse(	"Tuki toma playlist",	playlistService.getVisible(id, viewerNick(authentication)));
 	}
 
 	@GetMapping("/search")
-	public ApiResponse search(@RequestParam("owner") Long owner) {
-		return new ApiResponse(playlistService.findByOwner(owner));
+	public ApiResponse search(@RequestParam("owner") Long owner, Authentication authentication) {
+		return new ApiResponse(playlistService.findByOwner(owner, viewerNick(authentication)));
 	}
 
 	@PostMapping
@@ -96,6 +96,11 @@ public class PlaylistController {
 		return authentication != null
 			&& authentication.isAuthenticated()
 			&& !"anonymousUser".equals(authentication.getName());
+	}
+
+	// Los GET son públicos: si no hay login, el nick es null y solo se ven las públicas
+	private String viewerNick(Authentication authentication) {
+		return isAuthenticated(authentication) ? authentication.getName() : null;
 	}
 
 	private boolean isOwner(Playlist playlist, Authentication authentication) {
