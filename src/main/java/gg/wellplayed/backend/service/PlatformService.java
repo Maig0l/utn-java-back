@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Platform;
 import gg.wellplayed.backend.repository.PlatformRepository;
 
@@ -27,7 +28,8 @@ public class PlatformService {
 	}
 	
 	public Platform getOne(Long id) {
-		return platformRepository.findById(id).get();
+		return platformRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Platform not found"));
 	}
 	
 	public Platform update(Long id, Platform newPlatform) {

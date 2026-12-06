@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import gg.wellplayed.backend.dataTransfer.review.ReviewPatchDTO;
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Review;
 import gg.wellplayed.backend.repository.ReviewRepository;
 
@@ -26,7 +27,8 @@ public class ReviewService {
 	}
 	
 	public Review getOne(Long id) {
-		return reviewRepository.findById(id).orElseThrow();
+		return reviewRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Review not found"));
 	}
 
 	public List<Review> findByAuthorNick(String nick) {

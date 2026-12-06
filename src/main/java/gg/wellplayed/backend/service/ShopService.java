@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Shop;
 import gg.wellplayed.backend.repository.ShopRepository;
 
@@ -34,7 +35,8 @@ public class ShopService {
 	public Shop getOne(Long id) {
 		// Uso getReferenceById porque getOne y getById están deprecados lol
 		// pero la función en mi DAO puedo llamarla como yo quiera entonces lo pongo getOne
-		return shopRepository.findById(id).get();
+		return shopRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Shop not found"));
 	}
 	
 	public Shop update(Long id, Shop newShop) {

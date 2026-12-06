@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import gg.wellplayed.backend.dataTransfer.user.UserPatchDTO;
 import gg.wellplayed.backend.dataTransfer.user.UserPutDTO;
 import gg.wellplayed.backend.dataTransfer.user.UserResponseDTO;
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.User;
 import gg.wellplayed.backend.repository.UserRepository;
 
@@ -31,7 +32,8 @@ public class UserService {
 	}
 	
 	public User getOne(Long id) {
-		return userRepo.findById(id).orElseThrow();
+		return userRepo.findById(id)
+			.orElseThrow(() -> new NotFoundException("User not found"));
 	}
 
 	public UserResponseDTO getOwnedProfile(Long id, String requesterNick) {
