@@ -3,6 +3,7 @@ package gg.wellplayed.backend.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -36,9 +37,10 @@ public class Studio {
 	
 	private String site;
 
+	// Lado inverso de Game.studios: la tabla intermedia es game_studio
 	@JsonIgnore
-	@ManyToMany
-	private List<Game> game;
+	@ManyToMany(mappedBy = "studios", fetch = FetchType.LAZY)
+	private List<Game> games;
 	
 	public enum StudioType {
 		Publisher,
