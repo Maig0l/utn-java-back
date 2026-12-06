@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import gg.wellplayed.backend.dataTransfer.review.ReviewPatchDTO;
+import gg.wellplayed.backend.exception.ConflictException;
 import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Review;
 import gg.wellplayed.backend.repository.ReviewRepository;
@@ -19,6 +20,11 @@ public class ReviewService {
 	ReviewRepository reviewRepository;
 	
 	public Review saveReview(Review review) {
+		// Regla de negocio: una sola reseña por usuario por juego (para cambiarla, se edita)
+		boolean isNew = review.getId() == null;
+		if (isNew && reviewRepository.existsByAuthor_IdAndGame_Id(review.getAuthor().getId(), review.getGame().getId())) {
+			throw new ConflictException("You already reviewed this game");
+		}
 		return reviewRepository.save(review);
 	}
 	
@@ -61,8 +67,8 @@ public class ReviewService {
 
 	public Review delete(Long id) {
 		Review s = getOne(id);
-		Review ret = new Review();
 		reviewRepository.delete(s);
-		return ret;
+		// Se devuelve la reseña borrada
+		return s;
 	}
 }
