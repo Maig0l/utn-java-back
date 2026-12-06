@@ -4,6 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -13,11 +15,16 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import gg.wellplayed.backend.dataTransfer.api.Message;
 import gg.wellplayed.backend.jwt.JwtAuthFilter;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
+import java.io.IOException;
 import java.util.Arrays;
 
 @Configuration
@@ -31,6 +38,8 @@ public class SecurityConfig {
 	private final JwtAuthFilter jwtAuthFilter;
 	@Autowired
 	private final AuthenticationProvider authProvider;
+	@Autowired
+	private final ObjectMapper objectMapper;
 	
 
 	@PostConstruct
@@ -72,6 +81,15 @@ public class SecurityConfig {
 
 						.anyRequest().permitAll()
 				)
+				.exceptionHandling(exceptions ->
+					exceptions
+						// Sin login (o con un token inválido) en una ruta protegida: 401
+						.authenticationEntryPoint((request, response, e) ->
+							writeMessage(response, HttpStatus.UNAUTHORIZED, "Unauthorized"))
+						// Logueado pero sin el rol necesario (por ejemplo, un USER creando un tag): 403
+						.accessDeniedHandler((request, response, e) ->
+							writeMessage(response, HttpStatus.FORBIDDEN, "Forbidden"))
+				)
 				.sessionManagement(sessionMgr ->
 					sessionMgr
 						.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -82,6 +100,15 @@ public class SecurityConfig {
 		
 	}
 	
+	// Estas respuestas las arma Spring Security antes de llegar a los controllers, así que no pasan
+	// por GlobalExceptionHandler: se escribe a mano el mismo formato {message} que ApiResponse
+	private void writeMessage(HttpServletResponse response, HttpStatus status, String message) throws IOException {
+		response.setStatus(status.value());
+		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+		response.setCharacterEncoding("UTF-8");
+		objectMapper.writeValue(response.getWriter(), new Message(message));
+	}
+
 	@Bean
 	UrlBasedCorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration configuration = new CorsConfiguration();
