@@ -10,9 +10,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import gg.wellplayed.backend.dataTransfer.api.ApiResponse;
+import gg.wellplayed.backend.exception.ApiException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	// Excepciones propias (paquete exception): cada una ya trae su status HTTP
+	@ExceptionHandler(ApiException.class)
+	public ApiResponse handleApiException(ApiException e) {
+		return new ApiResponse(e.getMessage(), e.getStatus());
+	}
 
 	// Red de seguridad para los controllers que resuelven un id (propio o de una
 	// relación referenciada en el body) sin envolverlo en su propio try/catch —

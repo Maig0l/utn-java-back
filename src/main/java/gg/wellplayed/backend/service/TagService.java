@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Tag;
 import gg.wellplayed.backend.repository.TagRepository;
 
@@ -32,7 +33,8 @@ public class TagService {
 	}
 	
 	public Tag getOne(Long id) {
-		return tagRepository.findById(id).orElseThrow();
+		return tagRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Tag not found"));
 	}
 	
 	public Tag update(Long id, Tag newTag) {

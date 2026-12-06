@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Game;
 import gg.wellplayed.backend.model.Tag;
 import gg.wellplayed.backend.repository.GameRepository;
@@ -17,7 +18,8 @@ public class GameService {
 	GameRepository gameRepo;
 	
 	public Game getOne(Long id) {
-		return gameRepo.findById(id).get();
+		return gameRepo.findById(id)
+			.orElseThrow(() -> new NotFoundException("Game not found"));
 	}
 	
 	public List<Game> findAll() {

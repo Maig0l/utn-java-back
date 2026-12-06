@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import gg.wellplayed.backend.dataTransfer.playlist.PlaylistCreateDTO;
 import gg.wellplayed.backend.dataTransfer.playlist.PlaylistPatchDTO;
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Playlist;
 import gg.wellplayed.backend.model.User;
 import gg.wellplayed.backend.repository.GameRepository;
@@ -35,7 +36,8 @@ public class PlaylistService {
 		playlist.setAuthor(owner);
 		if (dto.games() != null) {
 			playlist.setGames(dto.games().stream()
-				.map(gameId -> gameRepository.findById(gameId).orElseThrow())
+				.map(gameId -> gameRepository.findById(gameId)
+					.orElseThrow(() -> new NotFoundException("Game not found: " + gameId)))
 				.collect(java.util.stream.Collectors.toList()));
 		}
 
@@ -55,7 +57,8 @@ public class PlaylistService {
 	}
 	
 	public Playlist getOne(Long id) {
-		return playlistRepository.findById(id).orElseThrow();
+		return playlistRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Playlist not found"));
 	}
 	
 	public Playlist update(Long id, Playlist newPlaylist) {
@@ -85,7 +88,8 @@ public class PlaylistService {
 
 		if (playlistPatch.games() != null) {
 			p.setGames(playlistPatch.games().stream()
-				.map(gameId -> gameRepository.findById(gameId).orElseThrow())
+				.map(gameId -> gameRepository.findById(gameId)
+					.orElseThrow(() -> new NotFoundException("Game not found: " + gameId)))
 				.collect(java.util.stream.Collectors.toList()));
 		}
 

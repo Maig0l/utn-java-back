@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Studio;
 import gg.wellplayed.backend.repository.StudioRepository;
 
@@ -27,7 +28,8 @@ public class StudioService {
 	}
 	
 	public Studio getOne(Long id) {
-		return studioRepository.findById(id).get();
+		return studioRepository.findById(id)
+			.orElseThrow(() -> new NotFoundException("Studio not found"));
 	}
 	
 	public Studio update (Long id, Studio newStudio) {
