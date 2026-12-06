@@ -26,11 +26,13 @@ public class TagService {
 	public List<Tag> findAll() {
 		return tagRepository.findAll();
 	}
+
+	public List<Tag> findByName(String name) {
+		return tagRepository.findByNameContainingIgnoreCase(name);
+	}
 	
 	public Tag getOne(Long id) {
-		Tag t = tagRepository.findById(id).get();
-		
-		return t;
+		return tagRepository.findById(id).orElseThrow();
 	}
 	
 	public Tag update(Long id, Tag newTag) {
@@ -40,7 +42,20 @@ public class TagService {
 		
 		return tagRepository.save(s);
 	}
-	
+
+	public Tag patch(Long id, Tag tagPatch) {
+		Tag s = getOne(id);
+
+		if (tagPatch.getName() != null) {
+			s.setName(tagPatch.getName());
+		}
+		if (tagPatch.getDescription() != null) {
+			s.setDescription(tagPatch.getDescription());
+		}
+
+		return tagRepository.save(s);
+	}
+
 	public Tag delete(Long id) {
 		Tag s = getOne(id);
 		Tag ret = new Tag(s);

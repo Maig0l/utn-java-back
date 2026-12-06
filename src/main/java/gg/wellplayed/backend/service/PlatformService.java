@@ -21,6 +21,10 @@ public class PlatformService {
 	public List<Platform> findAll() {
 		return platformRepository.findAll();
 	}
+
+	public List<Platform> findByName(String name) {
+		return platformRepository.findByNameContainingIgnoreCase(name);
+	}
 	
 	public Platform getOne(Long id) {
 		return platformRepository.findById(id).get();
@@ -33,7 +37,20 @@ public class PlatformService {
 		
 		return platformRepository.save(p);
 	}
-	
+
+	public Platform patch(Long id, Platform platformPatch) {
+		Platform p = getOne(id);
+
+		if (platformPatch.getName() != null) {
+			p.setName(platformPatch.getName());
+		}
+		if (platformPatch.getImg() != null) {
+			p.setImg(platformPatch.getImg());
+		}
+
+		return platformRepository.save(p);
+	}
+
 	public Platform delete(Long id) {
 		Platform p = getOne(id);
 		Platform ret = new Platform(p);

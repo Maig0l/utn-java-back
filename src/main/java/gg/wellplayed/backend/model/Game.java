@@ -3,10 +3,9 @@ package gg.wellplayed.backend.model;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
-import gg.wellplayed.backend.dataTransfer.game.GameCreateDTO;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -22,8 +21,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.FetchType;
 
 @Entity
 @Table
@@ -44,7 +41,6 @@ public class Game {
 	private LocalDate releaseDate;
 	
 	// Relación N:M (lado propietario)
-	@JsonIgnore
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(
 		name = "game_shop",
@@ -53,7 +49,6 @@ public class Game {
 	    )
 	private List<Shop> shops;
 	
-	@JsonIgnore
 	@ManyToMany(fetch = FetchType.LAZY)
 	@JoinTable(
 		name = "game_platform",
@@ -62,17 +57,7 @@ public class Game {
 	    )
 	private List<Platform> platforms;
 	
-	@ManyToMany
-	@JoinTable(
-		name = "game_playlist",
-		joinColumns = @JoinColumn(name = "game_id"),
-		inverseJoinColumns = @JoinColumn(name = "playlist_id")
-		)
-	private List<Playlist> playlists;
-	
-	@JsonIgnore
 	//@OneToMany(mappedBy = "game", fetch=FetchType.LAZY)
-	
 	@ManyToMany
 	@JoinTable(
 		name = "game_studio",
@@ -98,8 +83,22 @@ public class Game {
 
 	@ManyToOne
 	@JoinColumn(name = "franchise_id")
+	@JsonIgnoreProperties("games")
 	private Franchise franchise;
-	
+
+	public double getCumulativeRating() {
+		if (reviews == null || reviews.isEmpty()) {
+			return 0;
+		}
+		return reviews.stream()
+			.mapToDouble(Review::getScore)
+			.sum();
+	}
+
+	public int getReviewCount() {
+		return reviews == null ? 0 : reviews.size();
+	}
+
 	public boolean linkShop(Shop shop) {
 		return shops.add(shop);
 	}
@@ -121,13 +120,5 @@ public class Game {
 	
 	public boolean unlinkPlatform(Platform platform) {
 		return platforms.remove(platform);
-	}
-	
-	public boolean linkPlaylist(Playlist playlist) {
-		return playlists.add(playlist);
-	}
-	
-	public boolean unlinkPlaylist(Playlist playlist) {
-		return playlists.remove(playlist);
 	}
 }

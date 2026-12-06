@@ -21,6 +21,10 @@ public class FranchiseService {
 	public List<Franchise> findAll() {
 		return franchiseRepository.findAll();
 	}
+
+	public List<Franchise> findByName(String name) {
+		return franchiseRepository.findByNameContainingIgnoreCase(name);
+	}
 	
 	public Franchise getOne(Long id) {
 		// Uso getReferenceById porque getOne y getById están deprecados lol
@@ -34,7 +38,17 @@ public class FranchiseService {
 		
 		return franchiseRepository.save(s);
 	}
-	
+
+	public Franchise patch(Long id, Franchise franchisePatch) {
+		Franchise s = getOne(id);
+
+		if (franchisePatch.getName() != null) {
+			s.setName(franchisePatch.getName());
+		}
+
+		return franchiseRepository.save(s);
+	}
+
 	public Franchise delete(Long id) {
 		Franchise s = getOne(id);
 		Franchise ret = new Franchise(s);
@@ -42,4 +56,3 @@ public class FranchiseService {
 		return ret;
 	}
 }
-

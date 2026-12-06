@@ -21,6 +21,10 @@ public class StudioService {
 	public List<Studio> findAll(){
 		return studioRepository.findAll();
 	}
+
+	public List<Studio> findByName(String name) {
+		return studioRepository.findByNameContainingIgnoreCase(name);
+	}
 	
 	public Studio getOne(Long id) {
 		return studioRepository.findById(id).get();
@@ -34,7 +38,23 @@ public class StudioService {
 		
 		return studioRepository.save(s); 
 	}
-	
+
+	public Studio patch(Long id, Studio studioPatch) {
+		Studio s = getOne(id);
+
+		if (studioPatch.getName() != null) {
+			s.setName(studioPatch.getName());
+		}
+		if (studioPatch.getType() != null) {
+			s.setType(studioPatch.getType());
+		}
+		if (studioPatch.getSite() != null) {
+			s.setSite(studioPatch.getSite());
+		}
+
+		return studioRepository.save(s);
+	}
+
 	public Studio delete(Long id) {
 		Studio s = getOne(id);
 		Studio ret = new Studio(s);
