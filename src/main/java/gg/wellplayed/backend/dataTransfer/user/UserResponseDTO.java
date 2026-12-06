@@ -1,5 +1,6 @@
 package gg.wellplayed.backend.dataTransfer.user;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,8 +19,9 @@ public record UserResponseDTO(
 ) {
 	public static UserResponseDTO fromEntity(User user) {
 		String roleValue = user.getRole() != null ? user.getRole().name() : null;
+		// Copia de la lista: es lazy y, si el usuario se borra (baja por un ADMIN), después ya no se puede leer al armar el JSON
 		List<String> linkedAccounts = user.getLinkedAccounts() != null
-			? user.getLinkedAccounts()
+			? new ArrayList<>(user.getLinkedAccounts())
 			: Collections.emptyList();
 		List<TagSummaryDTO> likedTags = user.getLikedTags() != null
 			? user.getLikedTags().stream().map(TagSummaryDTO::fromEntity).collect(Collectors.toList())
