@@ -15,7 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 import gg.wellplayed.backend.dataTransfer.api.ApiResponse;
+import gg.wellplayed.backend.dataTransfer.tag.TagCreateDTO;
 import gg.wellplayed.backend.model.Tag;
 import gg.wellplayed.backend.service.TagService;
 
@@ -70,20 +73,20 @@ public class TagController {
 
 	// PostMapping indica que este método se mapea a las request tipo POST /tag
 	@PostMapping
-	public ApiResponse create(@RequestBody Tag tagReq) {
+	public ApiResponse create(@Valid @RequestBody TagCreateDTO tagReq) {
 		return new ApiResponse(
 				"Tag created successfully",
-				tagService.saveUser(tagReq),
+				tagService.saveUser(tagReq.parseToTagEntity()),
 				HttpStatus.CREATED);
 	}
 	
 	// PathVariable permite a la función tener conciencia del parámetro "id" que viene en la URL
 	// Debe coincidir con el nombre de la variable en la firma de la func.
 	@PutMapping("/{id}")
-	public ApiResponse update(@PathVariable("id") Long id, @RequestBody Tag tagReq) {
+	public ApiResponse update(@PathVariable("id") Long id, @Valid @RequestBody TagCreateDTO tagReq) {
 		return new ApiResponse(
 			"Tag updated",
-			tagService.update(id, tagReq));
+			tagService.update(id, tagReq.parseToTagEntity()));
 	}
 
 	@PatchMapping("/{id}")

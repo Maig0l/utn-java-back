@@ -15,7 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 import gg.wellplayed.backend.dataTransfer.api.ApiResponse;
+import gg.wellplayed.backend.dataTransfer.studio.StudioCreateDTO;
 import gg.wellplayed.backend.model.Studio;
 import gg.wellplayed.backend.service.StudioService;
 
@@ -46,18 +49,18 @@ public class StudioController {
 	}
 
 	@PostMapping
-	public ApiResponse create(@RequestBody Studio studioReq) {
+	public ApiResponse create(@Valid @RequestBody StudioCreateDTO studioReq) {
 		return new ApiResponse(
 				"Studio created successfully",
-				studioService.saveUser(studioReq),
+				studioService.saveUser(studioReq.parseToStudioEntity()),
 				HttpStatus.CREATED);
 	}
 	
 	@PutMapping("/{id}")
-	public ApiResponse update(@PathVariable("id") Long id, @RequestBody Studio studioReq) {
+	public ApiResponse update(@PathVariable("id") Long id, @Valid @RequestBody StudioCreateDTO studioReq) {
 		return new ApiResponse(
 				"Studio updated",
-				studioService.update(id, studioReq));
+				studioService.update(id, studioReq.parseToStudioEntity()));
 	}
 
 	@PatchMapping("/{id}")

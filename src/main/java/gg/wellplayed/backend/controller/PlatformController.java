@@ -16,7 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.validation.Valid;
+
 import gg.wellplayed.backend.dataTransfer.api.ApiResponse;
+import gg.wellplayed.backend.dataTransfer.platform.PlatformCreateDTO;
 import gg.wellplayed.backend.model.Platform;
 import gg.wellplayed.backend.service.FileStorageService;
 import gg.wellplayed.backend.service.PlatformService;
@@ -50,14 +53,13 @@ public class PlatformController {
 	}
 
 	@PostMapping
-	public ApiResponse create(@RequestBody Platform platformReq) {
-		//Platform platform = platformReq.parseToPlatformEntity();
-		return new ApiResponse("Platform created successfully",	platformService.saveUser(platformReq), HttpStatus.CREATED);
+	public ApiResponse create(@Valid @RequestBody PlatformCreateDTO platformReq) {
+		return new ApiResponse("Platform created successfully",	platformService.saveUser(platformReq.parseToPlatformEntity()), HttpStatus.CREATED);
 	}
 	
 	@PutMapping("/{id}")
-	public ApiResponse update(@PathVariable("id") Long id, @RequestBody Platform platformReq) {
-		return new ApiResponse("Platform updated", platformService.update(id, platformReq));
+	public ApiResponse update(@PathVariable("id") Long id, @Valid @RequestBody PlatformCreateDTO platformReq) {
+		return new ApiResponse("Platform updated", platformService.update(id, platformReq.parseToPlatformEntity()));
 	}
 
 	@PatchMapping("/{id}")

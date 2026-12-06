@@ -12,4 +12,5 @@ import gg.wellplayed.backend.model.User;
 public interface UserRepository extends JpaRepository<User, Long> {
 	@Query("SELECT u FROM User u WHERE u.nick = ?1")
 	public Optional<User> findByNick(String nick);
+	public boolean existsByNick(String nick);
 }
