@@ -6,12 +6,13 @@
 --
 --   mariadb -u <usuario> -p <base> < db/seed.sql
 --
--- Usuarios de prueba (rol / nick / contraseña):
---   ADMIN  admin    Admin1234
---   USER   luciano  Demo1234
---   USER   miguel   Demo1234
+-- Usuarios de prueba (rol / nick):
+--   ADMIN  admin
+--   USER   luciano
+--   USER   miguel
 --
--- Las contraseñas están guardadas con BCrypt, igual que las que crea la app.
+-- Las contraseñas no están en texto plano: solo se guardan sus hashes BCrypt,
+-- igual que las que crea la app.
 
 START TRANSACTION;
 
