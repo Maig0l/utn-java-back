@@ -2,6 +2,8 @@ package gg.wellplayed.backend.model;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -41,6 +43,8 @@ public class Playlist {
 	)
 	private List<Game> games;
 	
+	// Del autor solo se publican estos campos: el resto (email, rol, etc.) es privado
+	@JsonIncludeProperties({"id", "nick", "profileImg"})
 	@ManyToOne
 	//@JoinColumn(name = "user_id")
 	private User author;

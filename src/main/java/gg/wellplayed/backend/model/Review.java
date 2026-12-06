@@ -3,6 +3,7 @@ package gg.wellplayed.backend.model;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -45,6 +46,8 @@ public class Review {
 	@ManyToOne
 	//@JoinColumn(name = "game_id")
 	private Game game;
+	// Del autor solo se publican estos campos: el resto (email, rol, etc.) es privado
+	@JsonIncludeProperties({"id", "nick", "profileImg"})
 	@ManyToOne
 	//@JoinColumn(name = "user_id")
 	private User author;
