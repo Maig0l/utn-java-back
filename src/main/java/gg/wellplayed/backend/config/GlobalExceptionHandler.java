@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,6 +33,12 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(AccessDeniedException.class)
 	public ApiResponse handleForbidden(AccessDeniedException e) {
 		return new ApiResponse("Forbidden", HttpStatus.FORBIDDEN);
+	}
+
+	// Login con nick o contraseña incorrectos: 401 con mensaje genérico (no revela cuál falló)
+	@ExceptionHandler(BadCredentialsException.class)
+	public ApiResponse handleBadCredentials(BadCredentialsException e) {
+		return new ApiResponse("Invalid nick or password", HttpStatus.UNAUTHORIZED);
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
