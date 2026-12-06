@@ -1,5 +1,6 @@
 package gg.wellplayed.backend.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -125,7 +126,8 @@ public class PlaylistService {
 		ret.setName(p.getName());
 		ret.setDescription(p.getDescription());
 		ret.setIsPrivate(p.getIsPrivate());
-		ret.setGames(p.getGames());
+		// Copia de la lista: games es lazy y después del delete ya no se puede leer al armar el JSON
+		ret.setGames(new ArrayList<>(p.getGames()));
 		ret.setAuthor(p.getAuthor());
 		playlistRepository.delete(p);
 		return ret;
