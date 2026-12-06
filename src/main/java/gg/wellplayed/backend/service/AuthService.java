@@ -11,6 +11,7 @@ import gg.wellplayed.backend.dataTransfer.api.ApiResponse;
 import gg.wellplayed.backend.dataTransfer.auth.LoginRequest;
 import gg.wellplayed.backend.dataTransfer.auth.LoginResponse;
 import gg.wellplayed.backend.dataTransfer.auth.RegistrationRequest;
+import gg.wellplayed.backend.exception.ConflictException;
 import gg.wellplayed.backend.model.User;
 import gg.wellplayed.backend.model.UserRole;
 import gg.wellplayed.backend.repository.UserRepository;
@@ -27,6 +28,10 @@ public class AuthService {
 	PasswordEncoder passwordEncoder;
 	
 	public String register(RegistrationRequest request) {
+		if (userRepository.existsByNick(request.getNick())) {
+			throw new ConflictException("Nick already taken");
+		}
+
 		User user = User.builder()
 				.nick(request.getNick())
 				.email(request.getEmail())

@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.validation.Valid;
+
 import gg.wellplayed.backend.dataTransfer.api.ApiResponse;
 import gg.wellplayed.backend.dataTransfer.auth.LoginRequest;
 import gg.wellplayed.backend.dataTransfer.auth.LoginResponse;
@@ -47,7 +49,7 @@ public class UserController {
 	 */
 
 	@PostMapping
-	public ApiResponse register(@RequestBody RegistrationRequest request) {
+	public ApiResponse register(@Valid @RequestBody RegistrationRequest request) {
 		String token = authService.register(request);
 		return new ApiResponse(
 				"Welcome aboard!",
