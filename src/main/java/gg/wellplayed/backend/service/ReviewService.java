@@ -67,8 +67,8 @@ public class ReviewService {
 
 	public Review delete(Long id) {
 		Review s = getOne(id);
-		Review ret = new Review();
 		reviewRepository.delete(s);
-		return ret;
+		// Se devuelve la reseña borrada
+		return s;
 	}
 }

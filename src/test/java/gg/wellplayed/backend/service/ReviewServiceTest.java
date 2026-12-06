@@ -7,6 +7,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import gg.wellplayed.backend.exception.ConflictException;
+import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Game;
 import gg.wellplayed.backend.model.Review;
 import gg.wellplayed.backend.model.User;
@@ -55,5 +58,21 @@ class ReviewServiceTest {
 		when(reviewRepository.save(review)).thenReturn(review);
 
 		assertSame(review, reviewService.saveReview(review));
+	}
+
+	@Test
+	void deleteReturnsDeletedReview() {
+		when(reviewRepository.findById(5L)).thenReturn(Optional.of(review));
+
+		assertSame(review, reviewService.delete(5L));
+		verify(reviewRepository).delete(review);
+	}
+
+	@Test
+	void deleteOfMissingReviewThrowsNotFound() {
+		when(reviewRepository.findById(5L)).thenReturn(Optional.empty());
+
+		assertThrows(NotFoundException.class, () -> reviewService.delete(5L));
+		verify(reviewRepository, never()).delete(any());
 	}
 }
