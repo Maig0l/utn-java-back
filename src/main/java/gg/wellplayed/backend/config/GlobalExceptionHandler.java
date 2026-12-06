@@ -5,11 +5,13 @@ import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import gg.wellplayed.backend.dataTransfer.api.ApiResponse;
 import gg.wellplayed.backend.exception.ApiException;
@@ -55,5 +57,17 @@ public class GlobalExceptionHandler {
 			.map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
 			.collect(Collectors.joining(", "));
 		return new ApiResponse(message, HttpStatus.BAD_REQUEST);
+	}
+
+	// Parámetro de ruta o query con un valor que no se puede convertir al tipo esperado
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ApiResponse handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+		return new ApiResponse("Invalid value for parameter '" + e.getName() + "'", HttpStatus.BAD_REQUEST);
+	}
+
+	// Body JSON ausente, mal formado o con campos de tipo incompatible
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ApiResponse handleUnreadableBody(HttpMessageNotReadableException e) {
+		return new ApiResponse("Malformed JSON request", HttpStatus.BAD_REQUEST);
 	}
 }
