@@ -14,4 +14,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
 	List<Review> findByAuthor_Nick(String nick);
 
+	boolean existsByAuthor_IdAndGame_Id(Long authorId, Long gameId);
+
 }
