@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,6 +27,7 @@ import gg.wellplayed.backend.dataTransfer.auth.RegistrationRequest;
 import gg.wellplayed.backend.dataTransfer.user.UserPatchDTO;
 import gg.wellplayed.backend.dataTransfer.user.UserPutDTO;
 import gg.wellplayed.backend.dataTransfer.user.UserResponseDTO;
+import gg.wellplayed.backend.dataTransfer.user.UserRoleDTO;
 import gg.wellplayed.backend.model.User;
 import gg.wellplayed.backend.service.AuthService;
 import gg.wellplayed.backend.service.FileStorageService;
@@ -64,6 +66,23 @@ public class UserController {
 		return new ApiResponse(
 				"Welcome back!",
 				new LoginResponse(token));
+	}
+
+	/* Gestión de usuarios (sólo ADMIN, se exige en SecurityConfig) */
+
+	@GetMapping
+	public ApiResponse getAllUsers() {
+		return new ApiResponse("Users fetched", userService.findAll());
+	}
+
+	@PatchMapping("/{id}/role")
+	public ApiResponse changeRole(@PathVariable("id") Long id, @Valid @RequestBody UserRoleDTO request, Authentication authentication) {
+		return new ApiResponse("User role updated", userService.changeRole(id, request.role(), authentication.getName()));
+	}
+
+	@DeleteMapping("/{id}")
+	public ApiResponse deleteUser(@PathVariable("id") Long id, Authentication authentication) {
+		return new ApiResponse("User deleted", userService.delete(id, authentication.getName()));
 	}
 
 	@GetMapping("/by-nick/{nick}")
