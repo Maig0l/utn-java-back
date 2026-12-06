@@ -37,8 +37,8 @@ public class GameService {
 			List<Long> franchiseIds,
 			LocalDate startDate,
 			LocalDate endDate,
-			Float minStars,
-			Float maxStars) {
+			Double minStars,
+			Double maxStars) {
 		return findAll().stream()
 			.filter(game -> tagIds == null || tagIds.isEmpty()
 				|| (game.getTags() != null && game.getTags().stream().anyMatch(t -> tagIds.contains(t.getId()))))
@@ -52,8 +52,8 @@ public class GameService {
 				|| !game.getReleaseDate().isBefore(startDate))
 			.filter(game -> endDate == null || game.getReleaseDate() == null
 				|| !game.getReleaseDate().isAfter(endDate))
-			.filter(game -> minStars == null || game.getCumulativeRating() >= minStars)
-			.filter(game -> maxStars == null || game.getCumulativeRating() <= maxStars)
+			.filter(game -> minStars == null || game.getAverageRating() >= minStars)
+			.filter(game -> maxStars == null || game.getAverageRating() <= maxStars)
 			.collect(java.util.stream.Collectors.toList());
 	}
 	

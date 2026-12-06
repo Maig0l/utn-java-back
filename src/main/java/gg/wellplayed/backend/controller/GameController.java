@@ -235,8 +235,8 @@ public class GameController {
 			@RequestParam(value = "franchise", required = false) List<Long> franchise,
 			@RequestParam(value = "startDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
 			@RequestParam(value = "endDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
-			@RequestParam(value = "minStarValue", required = false) Float minStarValue,
-			@RequestParam(value = "maxStarValue", required = false) Float maxStarValue) {
+			@RequestParam(value = "minStarValue", required = false) Double minStarValue,
+			@RequestParam(value = "maxStarValue", required = false) Double maxStarValue) {
 		List<Game> games = gameService.filterGames(
 				tags, platform, studio, franchise,
 				startDate != null ? startDate.toLocalDate() : null,
