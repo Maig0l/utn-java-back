@@ -128,10 +128,28 @@ public class UserService {
 		User user = getOne(id);
 		assertNotSelf(user, requesterNick, "You cannot delete your own user");
 
+		return deleteWithContent(user);
+	}
+
+	/* Baja de la propia cuenta (cualquier usuario logueado) */
+
+	@Transactional
+	public UserResponseDTO deleteOwnAccount(String requesterNick) {
+		User user = findByNick(requesterNick)
+			.orElseThrow(() -> new NotFoundException("User not found"));
+		// Un admin no puede borrarse: así el sistema nunca se queda sin administrador
+		if (user.getRole() == UserRole.ADMIN) {
+			throw new ForbiddenException("An admin cannot delete their own account");
+		}
+
+		return deleteWithContent(user);
+	}
+
+	private UserResponseDTO deleteWithContent(User user) {
 		// Las reseñas y playlists apuntan al usuario (FK), así que se borran primero
 		UserResponseDTO deleted = UserResponseDTO.fromEntity(user);
 		reviewRepo.deleteAll(reviewRepo.findByAuthor_Nick(user.getNick()));
-		playlistRepo.deleteAll(playlistRepo.findByAuthor_Id(id));
+		playlistRepo.deleteAll(playlistRepo.findByAuthor_Id(user.getId()));
 		userRepo.delete(user);
 		// Se devuelve el usuario borrado, igual que en reseñas y playlists
 		return deleted;
