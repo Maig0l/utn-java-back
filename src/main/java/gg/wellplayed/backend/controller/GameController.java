@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -39,11 +38,6 @@ import gg.wellplayed.backend.service.UserService;
 
 @RestController
 @RequestMapping("/games")
-@CrossOrigin(origins = "*", methods = {org.springframework.web.bind.annotation.RequestMethod.GET,
-	org.springframework.web.bind.annotation.RequestMethod.POST,
-	org.springframework.web.bind.annotation.RequestMethod.PUT,
-	org.springframework.web.bind.annotation.RequestMethod.PATCH,
-	org.springframework.web.bind.annotation.RequestMethod.DELETE})
 public class GameController {
 	@Autowired
 	GameService gameService;
