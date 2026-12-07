@@ -79,7 +79,7 @@ Todo usuario que se registra queda con rol `USER`. Para tener un ADMIN hay dos c
     -e "UPDATE user SET role='ADMIN' WHERE nick='tu_usuario';"
   ```
 
-  El rol se lee de la base en cada pedido, así que no hace falta volver a loguearse.
+  La API toma el rol nuevo en el siguiente pedido. En el front hay que cerrar sesión y volver a entrar para ver las opciones de admin.
 
 Una vez que hay un ADMIN, puede dar y quitar el rol a otros usuarios desde la pantalla de usuarios del front (o con `PATCH /api/users/{id}/role`).
 
@@ -101,7 +101,9 @@ No es automático para que no duplique datos al reiniciar el back ni al deployar
 ./gradlew test
 ```
 
-Son tests unitarios con mocks de los repositorios: no necesitan base de datos. Cubren las reglas de negocio de los services (una reseña por usuario y juego, privacidad de playlists, gestión de usuarios por ADMIN, puntaje promedio, etc.), el filtro de autenticación y la configuración de CORS.
+La mayoría son tests unitarios con mocks. `GameFilterIntegrationTest` corre contra una base real, así que antes hay que tener la base prendida, con las tablas creadas, y las variables de entorno obligatorias definidas (ver "Cómo levantarlo"). Los datos que carga ese test se deshacen al terminar.
+
+Cubren las reglas de negocio (una reseña por usuario y juego, privacidad de playlists, gestión de usuarios por ADMIN, puntaje promedio, etc.), el filtro de juegos, el filtro de autenticación y la configuración de CORS.
 
 ## Logs
 
