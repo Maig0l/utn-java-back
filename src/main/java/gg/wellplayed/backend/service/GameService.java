@@ -12,6 +12,7 @@ import gg.wellplayed.backend.dataTransfer.game.GamePatchDTO;
 import gg.wellplayed.backend.exception.NotFoundException;
 import gg.wellplayed.backend.model.Game;
 import gg.wellplayed.backend.repository.GameRepository;
+import gg.wellplayed.backend.repository.GameSpecifications;
 
 @Service
 public class GameService {
@@ -50,22 +51,9 @@ public class GameService {
 			LocalDate endDate,
 			Double minStars,
 			Double maxStars) {
-		return findAll().stream()
-			.filter(game -> tagIds == null || tagIds.isEmpty()
-				|| (game.getTags() != null && game.getTags().stream().anyMatch(t -> tagIds.contains(t.getId()))))
-			.filter(game -> platformIds == null || platformIds.isEmpty()
-				|| (game.getPlatforms() != null && game.getPlatforms().stream().anyMatch(p -> platformIds.contains(p.getId()))))
-			.filter(game -> studioIds == null || studioIds.isEmpty()
-				|| (game.getStudios() != null && game.getStudios().stream().anyMatch(s -> studioIds.contains(s.getId()))))
-			.filter(game -> franchiseIds == null || franchiseIds.isEmpty()
-				|| (game.getFranchise() != null && franchiseIds.contains(game.getFranchise().getId())))
-			.filter(game -> startDate == null || game.getReleaseDate() == null
-				|| !game.getReleaseDate().isBefore(startDate))
-			.filter(game -> endDate == null || game.getReleaseDate() == null
-				|| !game.getReleaseDate().isAfter(endDate))
-			.filter(game -> minStars == null || game.getAverageRating() >= minStars)
-			.filter(game -> maxStars == null || game.getAverageRating() <= maxStars)
-			.collect(Collectors.toList());
+		return gameRepo.findAll(GameSpecifications.withFilters(
+			tagIds, platformIds, studioIds, franchiseIds,
+			startDate, endDate, minStars, maxStars));
 	}
 
 	public Game createFromDTO(GameCreateDTO gameReq) {

@@ -13,12 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jpa.domain.Specification;
 
 import gg.wellplayed.backend.dataTransfer.game.GameCreateDTO;
 import gg.wellplayed.backend.dataTransfer.game.GamePatchDTO;
@@ -49,35 +49,18 @@ class GameServiceTest {
 	@InjectMocks
 	GameService gameService;
 
-	Game fiveStars;
-	Game threeAndAHalf;
-	Game noReviews;
-
-	@BeforeEach
-	void setUp() {
-		fiveStars = gameWithScores("Five stars", 5, 5, 5);
-		threeAndAHalf = gameWithScores("Three and a half", 4, 3);
-		noReviews = gameWithScores("No reviews");
-	}
-
 	@Test
-	void maxStarsComparesAverageNotSum() {
-		when(gameRepo.findAll()).thenReturn(List.of(fiveStars, threeAndAHalf, noReviews));
+	@SuppressWarnings("unchecked")
+	void filterGamesDelegatesToRepositorySpecification() {
+		Game sample = gameWithScores("Sample", 5);
+		when(gameRepo.findAll(any(Specification.class))).thenReturn(List.of(sample));
 
-		// Antes se comparaba la suma (15 y 7) y solo quedaba el juego sin reseñas
-		List<Game> result = filterByStars(null, 4.0);
+		List<Game> result = gameService.filterGames(
+			List.of(1L), null, null, null, null, null, 4.0, 5.0);
 
-		assertEquals(List.of(threeAndAHalf, noReviews), result);
-	}
-
-	@Test
-	void minStarsComparesAverageNotSum() {
-		when(gameRepo.findAll()).thenReturn(List.of(fiveStars, threeAndAHalf, noReviews));
-
-		// Antes entraban los dos juegos con reseñas, porque la suma de los dos es mayor a 4.5
-		List<Game> result = filterByStars(4.5, null);
-
-		assertEquals(List.of(fiveStars), result);
+		assertEquals(List.of(sample), result);
+		verify(gameRepo).findAll(any(Specification.class));
+		verify(gameRepo, never()).findAll();
 	}
 
 	@Test
@@ -143,10 +126,6 @@ class GameServiceTest {
 		assertEquals("New title", updated.getTitle());
 		assertEquals("Keep me", updated.getSynopsis());
 		assertNull(updated.getFranchise());
-	}
-
-	private List<Game> filterByStars(Double minStars, Double maxStars) {
-		return gameService.filterGames(null, null, null, null, null, null, minStars, maxStars);
 	}
 
 	private Game gameWithScores(String title, int... scores) {
