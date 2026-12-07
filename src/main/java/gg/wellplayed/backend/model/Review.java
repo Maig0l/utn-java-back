@@ -2,7 +2,6 @@ package gg.wellplayed.backend.model;
 
 import java.time.LocalDateTime;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 
 import jakarta.validation.constraints.Max;
@@ -43,7 +42,8 @@ public class Review {
 	private String title = null;
 	private String body = null;
 
-	@JsonBackReference
+	// Del juego solo se publican id y título: así no se vuelve a serializar sus reseñas (ciclo)
+	@JsonIncludeProperties({"id", "title"})
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "game_id", nullable = false)
 	private Game game;
