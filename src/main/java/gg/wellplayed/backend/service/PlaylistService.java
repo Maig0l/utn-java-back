@@ -1,6 +1,7 @@
 package gg.wellplayed.backend.service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +9,9 @@ import org.springframework.stereotype.Service;
 
 import gg.wellplayed.backend.dataTransfer.playlist.PlaylistCreateDTO;
 import gg.wellplayed.backend.dataTransfer.playlist.PlaylistPatchDTO;
+import gg.wellplayed.backend.exception.ConflictException;
 import gg.wellplayed.backend.exception.NotFoundException;
+import gg.wellplayed.backend.model.Game;
 import gg.wellplayed.backend.model.Playlist;
 import gg.wellplayed.backend.model.User;
 import gg.wellplayed.backend.repository.GameRepository;
@@ -36,15 +39,24 @@ public class PlaylistService {
 		playlist.setIsPrivate(dto.isPrivate() != null ? dto.isPrivate() : false);
 		playlist.setAuthor(owner);
 		if (dto.games() != null) {
-			playlist.setGames(dto.games().stream()
-				.map(gameId -> gameRepository.findById(gameId)
-					.orElseThrow(() -> new NotFoundException("Game not found: " + gameId)))
-				.collect(java.util.stream.Collectors.toList()));
+			playlist.setGames(findGames(dto.games()));
 		}
 
 		return playlistRepository.save(playlist);
 	}
 	
+	// Regla de negocio: un juego no puede estar dos veces en la misma playlist
+	private List<Game> findGames(List<Long> gameIds) {
+		// Un Set no admite repetidos: si queda más chico que la lista, había alguno
+		if (new HashSet<>(gameIds).size() < gameIds.size()) {
+			throw new ConflictException("A game can only be once in a playlist");
+		}
+		return gameIds.stream()
+			.map(gameId -> gameRepository.findById(gameId)
+				.orElseThrow(() -> new NotFoundException("Game not found: " + gameId)))
+			.collect(java.util.stream.Collectors.toList());
+	}
+
 	// viewerNick: nick de quien hace el pedido, o null si no está logueado
 	public List<Playlist> findAll(String viewerNick) {
 		return playlistRepository.findAll().stream()
@@ -110,10 +122,7 @@ public class PlaylistService {
 		}
 
 		if (playlistPatch.games() != null) {
-			p.setGames(playlistPatch.games().stream()
-				.map(gameId -> gameRepository.findById(gameId)
-					.orElseThrow(() -> new NotFoundException("Game not found: " + gameId)))
-				.collect(java.util.stream.Collectors.toList()));
+			p.setGames(findGames(playlistPatch.games()));
 		}
 
 		return playlistRepository.save(p);

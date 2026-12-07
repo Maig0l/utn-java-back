@@ -3,6 +3,9 @@ package gg.wellplayed.backend.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -15,9 +18,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import gg.wellplayed.backend.dataTransfer.playlist.PlaylistCreateDTO;
+import gg.wellplayed.backend.dataTransfer.playlist.PlaylistPatchDTO;
+import gg.wellplayed.backend.exception.ConflictException;
 import gg.wellplayed.backend.exception.NotFoundException;
+import gg.wellplayed.backend.model.Game;
 import gg.wellplayed.backend.model.Playlist;
 import gg.wellplayed.backend.model.User;
+import gg.wellplayed.backend.repository.GameRepository;
 import gg.wellplayed.backend.repository.PlaylistRepository;
 
 // Test unitario: el repositorio es un mock, no hace falta base de datos
@@ -26,6 +34,12 @@ class PlaylistServiceTest {
 
 	@Mock
 	PlaylistRepository playlistRepository;
+
+	@Mock
+	GameRepository gameRepository;
+
+	@Mock
+	UserService userService;
 
 	@InjectMocks
 	PlaylistService playlistService;
@@ -67,6 +81,43 @@ class PlaylistServiceTest {
 		when(playlistRepository.findById(2L)).thenReturn(Optional.of(privateOfAna));
 
 		assertSame(privateOfAna, playlistService.getVisible(2L, "ana"));
+	}
+
+	@Test
+	void cannotCreatePlaylistWithARepeatedGame() {
+		PlaylistCreateDTO dto = new PlaylistCreateDTO("Favoritos", null, false, 1L, List.of(7L, 7L));
+
+		assertThrows(ConflictException.class, () -> playlistService.createFromDTO(dto));
+		verify(playlistRepository, never()).save(any());
+	}
+
+	@Test
+	void cannotRepeatAGameWhenEditingAPlaylist() {
+		when(playlistRepository.findById(1L)).thenReturn(Optional.of(publicOfAna));
+		PlaylistPatchDTO patch = new PlaylistPatchDTO(null, null, null, List.of(7L, 8L, 7L));
+
+		assertThrows(ConflictException.class, () -> playlistService.patch(1L, patch));
+		verify(playlistRepository, never()).save(any());
+	}
+
+	@Test
+	void savesPlaylistWithDifferentGames() {
+		Game hades = new Game();
+		Game celeste = new Game();
+		when(gameRepository.findById(7L)).thenReturn(Optional.of(hades));
+		when(gameRepository.findById(8L)).thenReturn(Optional.of(celeste));
+		when(playlistRepository.save(any(Playlist.class))).thenAnswer(call -> call.getArgument(0));
+		PlaylistCreateDTO dto = new PlaylistCreateDTO("Favoritos", null, false, 1L, List.of(7L, 8L));
+
+		assertEquals(2, playlistService.createFromDTO(dto).getGames().size());
+	}
+
+	@Test
+	void addingAGameThatDoesNotExistIsNotFound() {
+		when(gameRepository.findById(99L)).thenReturn(Optional.empty());
+		PlaylistCreateDTO dto = new PlaylistCreateDTO("Favoritos", null, false, 1L, List.of(99L));
+
+		assertThrows(NotFoundException.class, () -> playlistService.createFromDTO(dto));
 	}
 
 	private Playlist playlist(Long id, String authorNick, boolean isPrivate) {
