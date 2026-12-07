@@ -70,7 +70,7 @@ public class ShopController {
 	public ApiResponse create(@RequestBody Shop shopReq) {
 		return new ApiResponse(
 				"Shop created successfully",
-				shopService.saveUser(shopReq),
+				shopService.save(shopReq),
 				HttpStatus.CREATED);
 	}
 	

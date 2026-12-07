@@ -15,7 +15,7 @@ public class PlatformService {
 	PlatformRepository platformRepository;
 	
 	
-	public Platform saveUser(Platform platform) {
+	public Platform save(Platform platform) {
 		return platformRepository.save(platform);
 	}
 	

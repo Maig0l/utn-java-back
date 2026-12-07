@@ -86,7 +86,7 @@ public class GameController {
 	@DeleteMapping("/{id}")
 	public ApiResponse deleteGame(@PathVariable("id") Long id) {
 		gameService.deleteById(id);
-		return new ApiResponse("Game  deleted");
+		return new ApiResponse("Game deleted");
 	}
 
 	@PatchMapping("/{id}")
@@ -160,7 +160,7 @@ public class GameController {
 		Game game = gameService.getOne(id);
 		String filename = fileStorageService.store(file);
 		game.setPortrait(filename);
-		Game updated = gameService.saveUser(game);
+		Game updated = gameService.save(game);
 		return new ApiResponse("Portrait actualizado", updated);
 	}
 
@@ -169,7 +169,7 @@ public class GameController {
 		Game game = gameService.getOne(id);
 		String filename = fileStorageService.store(file);
 		game.setBanner(filename);
-		Game updated = gameService.saveUser(game);
+		Game updated = gameService.save(game);
 		return new ApiResponse("Banner actualizado", updated);
 	}
 
@@ -184,7 +184,7 @@ public class GameController {
 	@PostMapping("/{id}/shops")
 	public ApiResponse linkShop(@PathVariable("id") Long gameId, @RequestBody LinkShopDTO linkShopReq) {
 		gameService.linkShop(gameId, linkShopReq.shopId());
-		return new ApiResponse("Dang, they really sell this there? (Game associated to shop and updated)");
+		return new ApiResponse("Game associated to shop and updated");
 	}
 	
 	@PostMapping("/{id}/studios")

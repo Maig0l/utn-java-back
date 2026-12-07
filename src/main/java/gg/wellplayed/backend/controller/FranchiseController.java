@@ -59,7 +59,7 @@ public class FranchiseController {
 		public ApiResponse create(@RequestBody Franchise franchiseReq) {
 			return new ApiResponse(
 					"Franchise created successfully",
-					franchiseService.saveUser(franchiseReq),
+					franchiseService.save(franchiseReq),
 					HttpStatus.CREATED);
 		}
 		
@@ -92,7 +92,7 @@ public class FranchiseController {
 			Franchise franchise = franchiseService.getOne(franchiseId);
 			Game game = gameService.getOne(linkGameReq.gameId());
 			game.setFranchise(franchise);
-			gameService.saveUser(game);
+			gameService.save(game);
 			return new ApiResponse("Game linked to franchise correctly");
 		}
 
@@ -103,7 +103,7 @@ public class FranchiseController {
 				return new ApiResponse("Game is not linked to this franchise", HttpStatus.BAD_REQUEST);
 			}
 			game.setFranchise(null);
-			gameService.saveUser(game);
+			gameService.save(game);
 			return new ApiResponse("Game unlinked from franchise correctly");
 		}
 }

@@ -39,7 +39,7 @@ public class StudioController {
 	@GetMapping("/{id}")
 	public ApiResponse getStudio(@PathVariable("id") Long id) {
 		return new ApiResponse(
-			"Tuki",
+			"Studio fetched",
 			studioService.getOne(id));
 	}
 
@@ -52,7 +52,7 @@ public class StudioController {
 	public ApiResponse create(@Valid @RequestBody StudioCreateDTO studioReq) {
 		return new ApiResponse(
 				"Studio created successfully",
-				studioService.saveUser(studioReq.parseToStudioEntity()),
+				studioService.save(studioReq.parseToStudioEntity()),
 				HttpStatus.CREATED);
 	}
 	

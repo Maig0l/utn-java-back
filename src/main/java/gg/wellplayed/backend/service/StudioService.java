@@ -15,7 +15,7 @@ public class StudioService {
 	@Autowired
 	StudioRepository studioRepository;
 	
-	public Studio saveUser(Studio studio) {
+	public Studio save(Studio studio) {
 		return studioRepository.save(studio);
 	}
 	
