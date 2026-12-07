@@ -116,6 +116,32 @@ class UserServiceTest {
 	}
 
 	@Test
+	void userDeletesOwnAccountWithReviewsAndPlaylists() {
+		List<Review> reviews = List.of(new Review());
+		List<Playlist> playlists = List.of(new Playlist());
+		when(userRepo.findByNick("luciano")).thenReturn(Optional.of(target));
+		when(reviewRepo.findByAuthor_Nick("luciano")).thenReturn(reviews);
+		when(playlistRepo.findByAuthor_Id(2L)).thenReturn(playlists);
+
+		userService.deleteOwnAccount("luciano");
+
+		InOrder order = inOrder(reviewRepo, playlistRepo, userRepo);
+		order.verify(reviewRepo).deleteAll(reviews);
+		order.verify(playlistRepo).deleteAll(playlists);
+		order.verify(userRepo).delete(target);
+	}
+
+	@Test
+	void adminCannotDeleteOwnAccount() {
+		target.setRole(UserRole.ADMIN);
+		when(userRepo.findByNick("luciano")).thenReturn(Optional.of(target));
+
+		assertThrows(ForbiddenException.class, () -> userService.deleteOwnAccount("luciano"));
+		verify(userRepo, never()).delete(any());
+		verify(reviewRepo, never()).deleteAll(any());
+	}
+
+	@Test
 	void deleteOfMissingUserThrowsNotFound() {
 		when(userRepo.findById(9L)).thenReturn(Optional.empty());
 

@@ -80,6 +80,12 @@ public class UserController {
 		return new ApiResponse("User role updated", userService.changeRole(id, request.role(), authentication.getName()));
 	}
 
+	// La cuenta a borrar sale del token, no de la URL: nadie puede borrar la de otro
+	@DeleteMapping("/me")
+	public ApiResponse deleteOwnAccount(Authentication authentication) {
+		return new ApiResponse("Account deleted", userService.deleteOwnAccount(authentication.getName()));
+	}
+
 	@DeleteMapping("/{id}")
 	public ApiResponse deleteUser(@PathVariable("id") Long id, Authentication authentication) {
 		return new ApiResponse("User deleted", userService.delete(id, authentication.getName()));

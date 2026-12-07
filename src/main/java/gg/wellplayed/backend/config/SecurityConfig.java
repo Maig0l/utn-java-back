@@ -69,6 +69,7 @@ public class SecurityConfig {
 						// Va antes de las reglas genéricas de /users/**, porque se aplica la primera que coincide
 						.requestMatchers(HttpMethod.GET, "/users").hasAuthority("ADMIN")
 						.requestMatchers(HttpMethod.PATCH, "/users/*/role").hasAuthority("ADMIN")
+						.requestMatchers(HttpMethod.DELETE, "/users/me").authenticated()
 						.requestMatchers(HttpMethod.DELETE, "/users/*").hasAuthority("ADMIN")
 						.requestMatchers(HttpMethod.GET, "/users/**").authenticated()
 						.requestMatchers(HttpMethod.PUT, "/users/**").authenticated()
