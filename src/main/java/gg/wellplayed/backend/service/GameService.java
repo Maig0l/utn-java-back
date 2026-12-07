@@ -164,7 +164,7 @@ public class GameService {
 		}
 	}
 	
-	public Game saveUser(Game gameReq) {
+	public Game save(Game gameReq) {
 		return gameRepo.save(gameReq);
 	}
 	

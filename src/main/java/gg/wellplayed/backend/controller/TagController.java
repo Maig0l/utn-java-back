@@ -76,7 +76,7 @@ public class TagController {
 	public ApiResponse create(@Valid @RequestBody TagCreateDTO tagReq) {
 		return new ApiResponse(
 				"Tag created successfully",
-				tagService.saveUser(tagReq.parseToTagEntity()),
+				tagService.save(tagReq.parseToTagEntity()),
 				HttpStatus.CREATED);
 	}
 	

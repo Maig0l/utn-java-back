@@ -44,7 +44,7 @@ public class PlatformController {
 	
 	@GetMapping("/{id}")
 	public ApiResponse getPlatform(@PathVariable("id") Long id) {
-		return new ApiResponse(	"Tuki toma plataforma",	platformService.getOne(id));
+		return new ApiResponse(	"Platform fetched",	platformService.getOne(id));
 	}
 
 	@GetMapping("/search")
@@ -54,7 +54,7 @@ public class PlatformController {
 
 	@PostMapping
 	public ApiResponse create(@Valid @RequestBody PlatformCreateDTO platformReq) {
-		return new ApiResponse("Platform created successfully",	platformService.saveUser(platformReq.parseToPlatformEntity()), HttpStatus.CREATED);
+		return new ApiResponse("Platform created successfully",	platformService.save(platformReq.parseToPlatformEntity()), HttpStatus.CREATED);
 	}
 	
 	@PutMapping("/{id}")
@@ -69,7 +69,7 @@ public class PlatformController {
 
 	@DeleteMapping("/{id}")
 	public ApiResponse delete (@PathVariable("id") Long id) {
-		return new ApiResponse("Deleted plaftorm N° "+id.toString(), platformService.delete(id));
+		return new ApiResponse("Deleted platform N° "+id.toString(), platformService.delete(id));
 	}
 
 	@PatchMapping("/{id}/upload")
@@ -77,7 +77,7 @@ public class PlatformController {
 		Platform platform = platformService.getOne(id);
 		String filename = fileStorageService.store(file);
 		platform.setImg(filename);
-		Platform updated = platformService.saveUser(platform);
+		Platform updated = platformService.save(platform);
 		return new ApiResponse("Imagen actualizada", updated);
 	}
 }

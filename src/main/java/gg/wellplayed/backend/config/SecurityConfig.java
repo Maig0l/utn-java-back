@@ -1,6 +1,7 @@
 package gg.wellplayed.backend.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -26,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -40,7 +42,12 @@ public class SecurityConfig {
 	private final AuthenticationProvider authProvider;
 	@Autowired
 	private final ObjectMapper objectMapper;
-	
+
+	// Orígenes del front que pueden llamar a la API (separados por coma). Se configura con
+	// la variable de entorno CORS_ALLOWED_ORIGINS; por defecto sólo el front en desarrollo
+	@Value("${app.cors.allowed-origins}")
+	private List<String> allowedOrigins;
+
 
 	@PostConstruct
 	private String getContextPath() {
@@ -117,8 +124,7 @@ public class SecurityConfig {
 	@Bean
 	UrlBasedCorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration configuration = new CorsConfiguration();
-		//TODO: Cambiar "*". Los orígenes admitidos deberían ser http://localhost:4200 (sólo durante desarrollo) o http://wellplayed.gg:80
-		configuration.setAllowedOrigins(Arrays.asList("*"));
+		configuration.setAllowedOrigins(allowedOrigins);
 		configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		// Permitir headers para las pre-flight requests
 		// Esto hace que no falle el post

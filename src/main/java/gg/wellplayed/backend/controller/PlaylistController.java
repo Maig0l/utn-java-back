@@ -40,7 +40,7 @@ public class PlaylistController {
 
 	@GetMapping("/{id}")
 	public ApiResponse getPlaylist(@PathVariable("id") Long id, Authentication authentication) {
-		return new ApiResponse(	"Tuki toma playlist",	playlistService.getVisible(id, viewerNick(authentication)));
+		return new ApiResponse(	"Playlist fetched",	playlistService.getVisible(id, viewerNick(authentication)));
 	}
 
 	@GetMapping("/search")

@@ -20,7 +20,7 @@ public class ShopService {
 	@Autowired
 	ShopRepository shopRepository;
 	
-	public Shop saveUser(Shop shop) {
+	public Shop save(Shop shop) {
 		return shopRepository.save(shop);
 	}
 	

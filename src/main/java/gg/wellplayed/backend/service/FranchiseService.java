@@ -15,7 +15,7 @@ public class FranchiseService {
 	@Autowired
 	FranchiseRepository franchiseRepository;
 	
-	public Franchise saveUser(Franchise franchise) {
+	public Franchise save(Franchise franchise) {
 		return franchiseRepository.save(franchise);
 	}
 	

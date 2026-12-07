@@ -20,7 +20,7 @@ public class TagService {
 	@Autowired
 	TagRepository tagRepository;
 	
-	public Tag saveUser(Tag tag) {
+	public Tag save(Tag tag) {
 		return tagRepository.save(tag);
 	}
 	
