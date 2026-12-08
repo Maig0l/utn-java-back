@@ -168,12 +168,6 @@ public class GameService {
 		return gameRepo.save(gameReq);
 	}
 	
-	public Game update(Long id, Game newGame) {
-		Game s = getOne(id);
-		
-		return gameRepo.save(s);
-	}
-	
 	public void deleteById(Long id) {
 		gameRepo.deleteById(id);
 	}
