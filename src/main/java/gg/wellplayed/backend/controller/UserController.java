@@ -131,7 +131,7 @@ public class UserController {
 	}
 
 	@PutMapping("/{id}")
-	public ApiResponse updateUser(@PathVariable("id") Long id, @RequestBody UserPutDTO request, Authentication authentication) {
+	public ApiResponse updateUser(@PathVariable("id") Long id, @Valid @RequestBody UserPutDTO request, Authentication authentication) {
 		if (!isAuthenticated(authentication)) {
 			return new ApiResponse("Unauthorized", HttpStatus.UNAUTHORIZED);
 		}
@@ -148,7 +148,7 @@ public class UserController {
 	}
 
 	@PatchMapping("/{id}")
-	public ApiResponse patchUser(@PathVariable("id") Long id, @RequestBody UserPatchDTO request, Authentication authentication) {
+	public ApiResponse patchUser(@PathVariable("id") Long id, @Valid @RequestBody UserPatchDTO request, Authentication authentication) {
 		if (!isAuthenticated(authentication)) {
 			return new ApiResponse("Unauthorized", HttpStatus.UNAUTHORIZED);
 		}
