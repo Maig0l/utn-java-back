@@ -26,7 +26,7 @@ public class RegistrationRequest {
 	// Password comes in plaintext to the server
 	// (encrypted in the way via TLS (IF the site run on httpS), and gets hashed w/ bcrypt here)
 	@NotBlank(message = "Password is required")
-	@Size(min = 8, message = "Password must have at least 8 characters")
+	@StrongPassword
 	String password;
 	
 	public User parseToUser() {
