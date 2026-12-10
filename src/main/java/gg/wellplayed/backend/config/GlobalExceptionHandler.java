@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
 	// sin esto, un id inexistente revienta con 500 y sin mensaje en vez de un 404.
 	@ExceptionHandler(NoSuchElementException.class)
 	public ApiResponse handleNotFound(NoSuchElementException e) {
-		return new ApiResponse("Recurso no encontrado", HttpStatus.NOT_FOUND);
+		return new ApiResponse("Resource not found", HttpStatus.NOT_FOUND);
 	}
 
 	@ExceptionHandler(AccessDeniedException.class)

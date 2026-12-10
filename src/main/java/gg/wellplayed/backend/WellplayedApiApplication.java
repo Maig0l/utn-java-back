@@ -29,7 +29,7 @@ public class WellplayedApiApplication {
 
 		for (String var : vars) {
 			if (System.getenv(var) == null) {
-				throw new MissingEnvironmentVariableException("Falta la variable de entorno " + var);
+				throw new MissingEnvironmentVariableException("Missing environment variable " + var);
 			}
 		}
 	}

@@ -78,6 +78,6 @@ public class PlatformController {
 		String filename = fileStorageService.store(file);
 		platform.setImg(filename);
 		Platform updated = platformService.save(platform);
-		return new ApiResponse("Imagen actualizada", updated);
+		return new ApiResponse("Image updated", updated);
 	}
 }

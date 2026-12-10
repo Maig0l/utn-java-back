@@ -155,7 +155,7 @@ public class GameController {
 		String filename = fileStorageService.store(file);
 		game.setPortrait(filename);
 		Game updated = gameService.save(game);
-		return new ApiResponse("Portrait actualizado", updated);
+		return new ApiResponse("Portrait updated", updated);
 	}
 
 	@PatchMapping("/{id}/uploads/banner")
@@ -164,13 +164,13 @@ public class GameController {
 		String filename = fileStorageService.store(file);
 		game.setBanner(filename);
 		Game updated = gameService.save(game);
-		return new ApiResponse("Banner actualizado", updated);
+		return new ApiResponse("Banner updated", updated);
 	}
 
 	@PostMapping("/{id}/pictures")
 	public ApiResponse addPictures(@PathVariable("id") Long id, @RequestBody GamePicturesDTO picturesReq) {
 		Game updated = gameService.addPictures(id, picturesReq.urls());
-		return new ApiResponse("Fotos agregadas", updated);
+		return new ApiResponse("Pictures added", updated);
 	}
 
 	/*  Relationship operations	 */

@@ -173,7 +173,7 @@ public class UserController {
 		String filename = fileStorageService.store(file);
 		user.setProfileImg(filename);
 		UserResponseDTO updated = UserResponseDTO.fromEntity(userService.save(user));
-		return new ApiResponse("Foto de perfil actualizada", updated);
+		return new ApiResponse("Profile picture updated", updated);
 	}
 
 	private boolean isAuthenticated(Authentication authentication) {
