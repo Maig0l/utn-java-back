@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph FRONT["FRONT: Angular 17, corre en el navegador<br/>repo utn-dsw-front, rama main-java"]
+        direction TB
+        UI["Componentes y guards"] --> SV["Servicios<br/>(HttpClient)"] --> INT["Interceptors<br/>(Auth JWT + ServerError)"]
+    end
+    subgraph BACK["BACK: Java 21 + Spring Boot 3.3<br/>repo utn-java-back, rama main"]
+        direction TB
+        JWT["JwtAuthFilter"] --> CTRL["Controller"] --> SERV["Service"] --> REPO["Repository<br/>(JPA + Specifications)"] --> ORM["Hibernate / JPA<br/>(entidades)"]
+    end
+    DB[("MariaDB<br/>tablas")]
+    FS[("uploads/<br/>imágenes")]
+    INT -- "HTTP + JSON<br/>GET /api/games<br/>Authorization: Bearer ..." --> JWT
+    CTRL -. "respuesta {message, data}<br/>o {message} ante error" .-> SV
+    SERV -. "FileStorageService" .-> FS
+    ORM -- "JDBC<br/>(PreparedStatement)" --> DB

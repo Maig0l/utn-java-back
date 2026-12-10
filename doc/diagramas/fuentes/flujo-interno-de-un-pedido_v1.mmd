@@ -1,0 +1,46 @@
+sequenceDiagram
+    autonumber
+    actor U as Usuario<br/>(Navegador)
+    participant COMP as Angular Component<br/>(.html + .ts + Guards)
+    participant FSRV as Angular Service +<br/>Interceptors
+    participant SEC as JwtAuthFilter +<br/>SecurityConfig
+    participant CTRL as Controller<br/>(@RestController)
+    participant BSRV as Service (Java)<br/>(Reglas de negocio)
+    participant REPO as Repository +<br/>Hibernate (JPA)
+    participant DB as MariaDB<br/>(Base de datos)
+
+    U->>COMP: Click en boton (ej. Crear juego / Filtrar)
+    Note over COMP: Control en front:<br/>Guards (AdminGuard),<br/>FormGroup y Validators
+    COMP->>FSRV: llama al servicio y hace .subscribe()
+    Note over FSRV: AuthInterceptor agrega<br/>Authorization: Bearer JWT
+    FSRV->>SEC: HTTP Request (JSON o query params)<br/>ej. POST /api/games o GET /api/games/filter
+
+    Note over SEC: 1. CORS (CORS_ALLOWED_ORIGINS)<br/>2. JwtAuthFilter valida firma HS256 y carga User real<br/>3. SecurityConfig chequea rol (permitAll / USER / ADMIN)
+    alt Sin login o sin permiso
+        SEC-->>FSRV: 401 Unauthorized / 403 Forbidden {message}
+    else Autorizado
+        SEC->>CTRL: Pasa al DispatcherServlet y al metodo mapeado
+        Note over CTRL: Jackson convierte JSON a DTO<br/>@Valid valida campos (si falla: 400)
+        CTRL->>BSRV: Delega operacion con el DTO o filtros
+        Note over BSRV: Reglas de negocio:<br/>resuelve relaciones (404 si falta ID),<br/>ownership (403), unicidad (409),<br/>o arma GameSpecifications
+        BSRV->>REPO: save() / findAll(Specification) / deleteById()
+        Note over REPO: Hibernate genera SQL con<br/>PreparedStatement (?) via HikariCP
+        REPO->>DB: Ejecuta SELECT / INSERT / UPDATE / DELETE
+        DB-->>REPO: Filas o ID generado (o error de FK/UNIQUE)
+
+        alt Operacion exitosa
+            REPO-->>BSRV: Entidad(es) Java (Game, Review...)
+            BSRV-->>CTRL: Resultado listo
+            Note over CTRL: Envuelve en ApiResponse(message, data)<br/>Jackson serializa JSON (@JsonIgnore,<br/>@JsonIncludeProperties, averageRating)
+            CTRL-->>FSRV: HTTP 200 / 201 {message, data}
+            FSRV-->>COMP: pipe(map(res => res.data)) y subscribe.next()
+            COMP-->>U: Actualiza vista HTML (bindings / @for / @if)
+        else Error de negocio, validacion o BD
+            BSRV--xCTRL: Lanza ApiException / DataIntegrityViolationException
+            Note over CTRL: GlobalExceptionHandler (@RestControllerAdvice)<br/>atrapa la excepcion y Logback escribe wellplayed.log
+            CTRL-->>FSRV: HTTP 400 / 404 / 409 / 500 {message}
+            Note over FSRV: ServerErrorInterceptor (si 0 o 500)<br/>o subscribe.error llama ErrorNotifierService
+            FSRV-->>COMP: Muestra aviso en MatSnackBar
+            COMP-->>U: Mensaje de error visible en pantalla
+        end
+    end

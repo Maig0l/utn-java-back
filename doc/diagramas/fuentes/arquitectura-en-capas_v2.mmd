@@ -1,0 +1,67 @@
+classDiagram
+    direction TB
+    class GameController {
+        <<@RestController /games>>
+        +listGames()
+        +getGame(id)
+        +makeGame(GameCreateDTO)
+        +patch(id, GamePatchDTO)
+        +deleteGame(id)
+        +filter(...)
+        +postGameReview(id, ReviewPostDTO)
+        +uploadPortrait(id, file)
+        +uploadBanner(id, file)
+    }
+    class GameService {
+        <<@Service>>
+        +findAll()
+        +getOne(id)
+        +filterGames(...)
+        +createFromDTO(GameCreateDTO)
+        +patch(id, GamePatchDTO)
+        +save(Game)
+        +deleteById(id)
+    }
+    class GameSpecifications {
+        <<Criteria API>>
+        +withFilters(...) Specification~Game~
+    }
+    class GameRepository {
+        <<interface · JpaRepository + JpaSpecificationExecutor>>
+        +findByTitleContainingIgnoreCase(title)
+    }
+    class FileStorageService {
+        <<@Service>>
+        +store(MultipartFile) String
+    }
+    class Game {
+        <<@Entity>>
+    }
+    class ApiResponse {
+        <<extends ResponseEntity>>
+    }
+    class ApiException {
+        <<abstract RuntimeException>>
+        NotFound / Forbidden / Conflict / BusinessRule
+    }
+    class GlobalExceptionHandler {
+        <<@RestControllerAdvice>>
+    }
+    class JwtAuthFilter {
+        <<OncePerRequestFilter>>
+    }
+    class SecurityConfig {
+        <<@Configuration>>
+    }
+
+    JwtAuthFilter ..> GameController : la request pasa primero por el filtro
+    SecurityConfig ..> JwtAuthFilter : lo registra
+    GameController --> GameService : usa (inyección @Autowired)
+    GameController --> FileStorageService : sube imágenes
+    GameService --> GameRepository : usa
+    GameService ..> GameSpecifications : arma filtro SQL dinámico
+    GameService ..> ApiException : lanza ante errores de negocio
+    GameRepository ..> Game : persiste
+    GameController ..> ApiResponse : devuelve
+    GlobalExceptionHandler ..> ApiException : atrapa y traduce a HTTP
+    GlobalExceptionHandler ..> ApiResponse : devuelve ante excepciones

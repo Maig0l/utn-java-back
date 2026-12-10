@@ -1,0 +1,103 @@
+classDiagram
+    direction LR
+
+    class User {
+        Long id
+        String nick
+        String email
+        String hashedPassword
+        String profileImg
+        String biographyText
+        UserRole role
+        List~String~ linkedAccounts
+        +getAuthorities()
+        +getUsername()
+        +getPassword()
+    }
+    class UserRole {
+        <<enumeration>>
+        ADMIN
+        USER
+    }
+
+    class Game {
+        Long id
+        String title
+        String synopsis
+        String portrait
+        String banner
+        String pictures
+        LocalDate releaseDate
+        +getCumulativeRating() double
+        +getReviewCount() int
+        +getAverageRating() double
+        +linkShop(Shop) boolean
+        +unlinkShop(Shop) boolean
+        +linkStudio(Studio) boolean
+        +unlinkStudio(Studio) boolean
+        +linkPlatform(Platform) boolean
+        +unlinkPlatform(Platform) boolean
+    }
+
+    class Review {
+        Long id
+        LocalDateTime createdAt
+        int score  «1..5»
+        String title
+        String body
+    }
+
+    class Playlist {
+        Long id
+        String name
+        String description
+        Boolean isPrivate
+    }
+
+    class Tag {
+        Long id
+        String name
+        String description
+    }
+    class Studio {
+        Long id
+        String name
+        StudioType type
+        String site
+    }
+    class StudioType {
+        <<enumeration>>
+        Publisher
+        Developer
+        Both
+    }
+    class Platform {
+        Long id
+        String name
+        String img
+    }
+    class Shop {
+        Long id
+        String name
+        String icon
+        String siteUrl
+    }
+    class Franchise {
+        Long id
+        String name
+    }
+
+    User --> UserRole : role
+    Studio --> StudioType : type
+
+    User "1" -- "0..*" Review : escribe (author)
+    Game "1" -- "0..*" Review : recibe
+    User "1" -- "0..*" Playlist : es dueño (author)
+    Playlist "0..*" -- "0..*" Game : contiene
+    User "0..*" -- "0..*" Tag : le gustan (likedTags)
+
+    Game "0..*" -- "0..*" Tag : clasificado por
+    Game "0..*" -- "0..*" Studio : desarrollado/publicado por
+    Game "0..*" -- "0..*" Platform : disponible en
+    Game "0..*" -- "0..*" Shop : se vende en
+    Franchise "0..1" -- "0..*" Game : agrupa

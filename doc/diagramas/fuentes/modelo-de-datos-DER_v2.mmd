@@ -1,0 +1,108 @@
+erDiagram
+    user {
+        BIGINT id PK
+        VARCHAR nick UK
+        VARCHAR email
+        VARCHAR hashed_password
+        VARCHAR profile_img
+        VARCHAR biography_text
+        ENUM role "ADMIN | USER"
+    }
+    user_linked_account {
+        BIGINT user_id FK
+        VARCHAR account
+    }
+    user_liked_tag {
+        BIGINT user_id FK
+        BIGINT tag_id FK
+    }
+    game {
+        BIGINT id PK
+        VARCHAR title
+        VARCHAR synopsis
+        VARCHAR portrait
+        VARCHAR banner
+        VARCHAR pictures
+        DATE release_date
+        BIGINT franchise_id FK "nullable"
+    }
+    review {
+        BIGINT id PK
+        DATETIME created_at
+        INT score "1..5"
+        VARCHAR title
+        VARCHAR body
+        BIGINT game_id FK, UK "uk_review_author_game"
+        BIGINT author_id FK, UK "uk_review_author_game"
+    }
+    playlist {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR description
+        BIT is_private
+        BIGINT author_id FK
+    }
+    game_playlist {
+        BIGINT playlist_id FK
+        BIGINT game_id FK
+    }
+    tag {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR description
+    }
+    studio {
+        BIGINT id PK
+        VARCHAR name
+        ENUM type "Publisher | Developer | Both"
+        VARCHAR site
+    }
+    platform {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR img
+    }
+    shop {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR icon
+        VARCHAR site_url
+    }
+    franchise {
+        BIGINT id PK
+        VARCHAR name
+    }
+    game_tag {
+        BIGINT game_id FK
+        BIGINT tag_id FK
+    }
+    game_studio {
+        BIGINT game_id FK
+        BIGINT studio_id FK
+    }
+    game_platform {
+        BIGINT game_id FK
+        BIGINT platform_id FK
+    }
+    game_shop {
+        BIGINT game_id FK
+        BIGINT shop_id FK
+    }
+
+    user ||--o{ review : "escribe"
+    game ||--o{ review : "recibe"
+    user ||--o{ playlist : "es dueño"
+    playlist ||--o{ game_playlist : ""
+    game ||--o{ game_playlist : ""
+    user ||--o{ user_linked_account : ""
+    user ||--o{ user_liked_tag : ""
+    tag ||--o{ user_liked_tag : ""
+    franchise |o--o{ game : "agrupa"
+    game ||--o{ game_tag : ""
+    tag ||--o{ game_tag : ""
+    game ||--o{ game_studio : ""
+    studio ||--o{ game_studio : ""
+    game ||--o{ game_platform : ""
+    platform ||--o{ game_platform : ""
+    game ||--o{ game_shop : ""
+    shop ||--o{ game_shop : ""
