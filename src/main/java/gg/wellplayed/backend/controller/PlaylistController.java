@@ -54,7 +54,7 @@ public class PlaylistController {
 			return new ApiResponse("Unauthorized", HttpStatus.UNAUTHORIZED);
 		}
 		if (!isOwner(playlistReq.owner(), authentication)) {
-			return new ApiResponse("No podés crear una playlist a nombre de otro usuario", HttpStatus.FORBIDDEN);
+			return new ApiResponse("You cannot create a playlist for another user", HttpStatus.FORBIDDEN);
 		}
 		return new ApiResponse("Playlist created successfully",	playlistService.createFromDTO(playlistReq), HttpStatus.CREATED);
 	}

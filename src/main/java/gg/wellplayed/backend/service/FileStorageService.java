@@ -34,7 +34,7 @@ public class FileStorageService {
 			return filename;
 		}
 		catch (IOException e) {
-			throw new RuntimeException("No se pudo guardar el archivo: " + e.getMessage(), e);
+			throw new RuntimeException("Could not save the file: " + e.getMessage(), e);
 		}
 	}
 }
