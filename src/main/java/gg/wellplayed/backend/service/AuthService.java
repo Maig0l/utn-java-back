@@ -1,5 +1,5 @@
 package gg.wellplayed.backend.service;
-
+//
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,7 +26,7 @@ public class AuthService {
 	AuthenticationManager authManager;
 	@Autowired
 	PasswordEncoder passwordEncoder;
-	
+
 	public String register(RegistrationRequest request) {
 		if (userRepository.existsByNick(request.getNick())) {
 			throw new ConflictException("Nick already taken");

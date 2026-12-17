@@ -1,5 +1,5 @@
 package gg.wellplayed.backend.config;
-
+//
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -35,7 +35,7 @@ import java.util.List;
 public class SecurityConfig {
 	@Autowired
 	ServletContext servletContext;
-	
+
 	@Autowired
 	private final JwtAuthFilter jwtAuthFilter;
 	@Autowired
@@ -110,9 +110,9 @@ public class SecurityConfig {
 				.authenticationProvider(authProvider)
 				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
 				.build();
-		
+
 	}
-	
+
 	// Estas respuestas las arma Spring Security antes de llegar a los controllers, así que no pasan
 	// por GlobalExceptionHandler: se escribe a mano el mismo formato {message} que ApiResponse
 	private void writeMessage(HttpServletResponse response, HttpStatus status, String message) throws IOException {

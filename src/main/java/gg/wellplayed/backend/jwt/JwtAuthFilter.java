@@ -1,5 +1,5 @@
 package gg.wellplayed.backend.jwt;
-
+//
 import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
-	
+
 	@Autowired
 	private JwtService jwtService;
 	@Autowired
@@ -59,7 +59,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 			// se ignora y la request sigue como anónima (las rutas protegidas responden 401)
 			SecurityContextHolder.clearContext();
 		}
-		
+
 		filterChain.doFilter(request, response);
 	}
 

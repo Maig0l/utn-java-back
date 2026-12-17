@@ -1,5 +1,5 @@
 package gg.wellplayed.backend.config;
-
+//
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,13 +18,13 @@ import gg.wellplayed.backend.repository.UserRepository;
 public class AppConfig {
 	@Autowired
 	UserRepository userRepository;
-	
+
 	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
 			throws Exception {
 		return config.getAuthenticationManager();
 	}
-	
+
 	@Bean
 	public AuthenticationProvider authenticationProvider() {
 		DaoAuthenticationProvider authenticatorProvider = new DaoAuthenticationProvider();
@@ -32,12 +32,12 @@ public class AppConfig {
 		authenticatorProvider.setPasswordEncoder(passwordEncoder());
 		return authenticatorProvider;
 	}
-	
+
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
 	}
-	
+
 	@Bean
 	public UserDetailsService userDetailService() {
 		return username -> userRepository.findByNick(username)

@@ -1,5 +1,5 @@
 package gg.wellplayed.backend.service;
-
+//
 import java.util.List;
 import java.util.Optional;
 
@@ -36,11 +36,11 @@ public class UserService {
 	public User save(User user) {
 		return userRepo.save(user);
 	}
-	
+
 	public Optional<User> findByNick(String nick) {
 		return userRepo.findByNick(nick);
 	}
-	
+
 	public User getOne(Long id) {
 		return userRepo.findById(id)
 			.orElseThrow(() -> new NotFoundException("User not found"));

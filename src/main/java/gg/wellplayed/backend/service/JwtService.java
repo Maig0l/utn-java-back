@@ -1,5 +1,5 @@
 package gg.wellplayed.backend.service;
-
+//
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -18,7 +18,7 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 	private final static String API_SECRET = System.getenv("API_SECRET");
-	
+
 	public String getToken(UserDetails user) {
 		return getToken(new HashMap<>(), user);
 	}
@@ -40,11 +40,11 @@ public class JwtService {
 				.expiration(new Date(System.currentTimeMillis() + 1000*60*60*24))
 				.signWith(getKey(), SIG.HS256)
 				.compact();
-		
-		
+
+
 		return token;
 	}
-	
+
 	private SecretKey getKey() {
 		byte[] keyBytes = API_SECRET.getBytes();
 		return Keys.hmacShaKeyFor(keyBytes);
@@ -60,7 +60,7 @@ public class JwtService {
 		return (nick.equals(userDetails.getUsername()) &&
 				!isTokenExpired(token));
 	}
-	
+
 	public Claims getAllClaims(String token) {
 		return Jwts.parser()
 				.verifyWith(getKey())
@@ -68,12 +68,12 @@ public class JwtService {
 				.parseSignedClaims(token)
 				.getPayload();
 	}
-	
+
 	public <T> T getClaim(String token, Function<Claims, T> claimsResolver) {
 		final Claims claims = getAllClaims(token);
 		return claimsResolver.apply(claims);
 	}
-	
+
 	private boolean isTokenExpired(String token) {
 		Date expirationDate = getClaim(token, Claims::getExpiration);
 		return expirationDate.before(new Date());
